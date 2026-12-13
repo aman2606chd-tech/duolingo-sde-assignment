@@ -21,7 +21,7 @@ export function getApiBaseUrl(): string {
 export async function apiGet(path: string): Promise<unknown> {
   const response = await fetch(`${getApiBaseUrl()}${path}`, {
     method: "GET",
-    headers: { Accept: "application/json" },
+    headers: { Accept: "application/json", "X-Learner-Timezone": Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC" },
     cache: "no-store",
   });
 
@@ -42,6 +42,7 @@ export async function apiPost(path: string, body?: unknown): Promise<unknown> {
     method: "POST",
     headers: {
       Accept: "application/json",
+      "X-Learner-Timezone": Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
       "Content-Type": "application/json",
     },
     cache: "no-store",
@@ -65,6 +66,7 @@ export async function apiPatch(path: string, body: unknown): Promise<unknown> {
     method: "PATCH",
     headers: {
       Accept: "application/json",
+      "X-Learner-Timezone": Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
       "Content-Type": "application/json",
     },
     cache: "no-store",
