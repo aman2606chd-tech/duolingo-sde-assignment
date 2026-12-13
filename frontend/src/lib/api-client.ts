@@ -2,6 +2,13 @@ import { errorFromResponse } from "@/lib/api-error";
 import type { HealthResponse } from "@/types/health";
 import { isRecord } from "@/lib/json";
 
+function learnerHeaders(): Record<string, string> {
+  if (typeof window === "undefined") return {};
+  let id = localStorage.getItem("duo-guest-id");
+  if (!id) { id = crypto.randomUUID(); localStorage.setItem("duo-guest-id", id); }
+  return { "X-Learner-ID": id };
+}
+
 const DEFAULT_API_BASE_URL = "http://localhost:8000";
 
 /**
@@ -21,7 +28,7 @@ export function getApiBaseUrl(): string {
 export async function apiGet(path: string): Promise<unknown> {
   const response = await fetch(`${getApiBaseUrl()}${path}`, {
     method: "GET",
-    headers: { Accept: "application/json", "X-Learner-Timezone": Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC" },
+    headers: { ...learnerHeaders(), Accept: "application/json", "X-Learner-Timezone": Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC" },
     cache: "no-store",
   });
 
@@ -41,6 +48,7 @@ export async function apiPost(path: string, body?: unknown): Promise<unknown> {
   const response = await fetch(`${getApiBaseUrl()}${path}`, {
     method: "POST",
     headers: {
+      ...learnerHeaders(),
       Accept: "application/json",
       "X-Learner-Timezone": Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
       "Content-Type": "application/json",
@@ -65,6 +73,7 @@ export async function apiPatch(path: string, body: unknown): Promise<unknown> {
   const response = await fetch(`${getApiBaseUrl()}${path}`, {
     method: "PATCH",
     headers: {
+      ...learnerHeaders(),
       Accept: "application/json",
       "X-Learner-Timezone": Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
       "Content-Type": "application/json",
