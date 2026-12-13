@@ -44,7 +44,7 @@ def _derived_milestones(
         MilestoneCard(
             id="streak-started",
             title="Streak Started",
-            description="Practice on a UTC activity day.",
+            description="Practice on a local calendar day.",
             achieved=current_streak >= MILESTONE_STREAK_DAYS,
         ),
         MilestoneCard(
