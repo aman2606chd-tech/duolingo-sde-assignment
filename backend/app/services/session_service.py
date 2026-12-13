@@ -1,6 +1,6 @@
 """Lesson session lifecycle: start/resume, answers, completion, and abandon."""
 
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 from fastapi import status
 from sqlalchemy import select, update
@@ -370,7 +370,7 @@ def create_or_resume_session(
         correct_count=0,
         mistakes_count=0,
         xp_awarded=0,
-        started_at=now_utc,
+        started_at=now_utc.astimezone(UTC),
     )
     session.add(lesson_session)
     session.commit()
@@ -491,7 +491,7 @@ def submit_answer(
         request_id=request_id,
         submitted_answer_json=answer,
         is_correct=is_correct,
-        answered_at=now_utc,
+        answered_at=now_utc.astimezone(UTC),
     )
     session.add(attempt)
 
@@ -502,7 +502,7 @@ def submit_answer(
         previous_hearts = user.stats.hearts
         user.stats.hearts = max(0, user.stats.hearts - 1)
         if previous_hearts >= user.stats.max_hearts and user.stats.hearts < user.stats.max_hearts:
-            user.stats.last_heart_regeneration_at = now_utc
+            user.stats.last_heart_regeneration_at = now_utc.astimezone(UTC)
         if user.stats.hearts == 0:
             lesson_session.status = "failed"
 
@@ -589,7 +589,7 @@ def _upsert_skill_progress(
             total_lessons=len(active_lessons),
             crowns=CROWN_COMPLETED if is_completed else 0,
             is_completed=is_completed,
-            updated_at=now_utc,
+            updated_at=now_utc.astimezone(UTC),
         )
         session.add(progress)
     else:
@@ -598,7 +598,7 @@ def _upsert_skill_progress(
         progress.total_lessons = len(active_lessons)
         progress.is_completed = is_completed
         progress.crowns = CROWN_COMPLETED if is_completed else progress.crowns
-        progress.updated_at = now_utc
+        progress.updated_at = now_utc.astimezone(UTC)
         session.add(progress)
     return progress
 
@@ -745,7 +745,7 @@ def complete_session(
     result = session.execute(
         update(LessonSession)
         .where(LessonSession.id == lesson_session.id, LessonSession.status == "in_progress")
-        .values(status="completed", completed_at=now_utc)
+        .values(status="completed", completed_at=now_utc.astimezone(UTC))
     )
     if result.rowcount == 0:
         session.refresh(lesson_session)
@@ -781,7 +781,7 @@ def complete_session(
             UserLessonCompletion(
                 user_id=user.id,
                 lesson_id=lesson.id,
-                first_completed_at=now_utc,
+                first_completed_at=now_utc.astimezone(UTC),
                 completions_count=1,
             )
         )
