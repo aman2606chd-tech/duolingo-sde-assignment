@@ -1,9 +1,10 @@
 """FastAPI dependencies for the database session, UTC clock, and default learner."""
 
 from datetime import datetime
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from typing import Annotated
 
-from fastapi import Depends, status
+from fastapi import Depends, Header, status
 from sqlalchemy.orm import Session
 
 from app.core.clock import get_utc_now
@@ -37,6 +38,12 @@ def get_current_user(session: DbSession) -> User:
     return user
 
 
-def get_request_utc_now() -> datetime:
-    """Expose the injectable UTC clock as a FastAPI dependency."""
-    return get_utc_now()
+def get_request_utc_now(
+    timezone: Annotated[str | None, Header(alias="X-Learner-Timezone")] = None,
+) -> datetime:
+    """Return the current instant in the learner's calendar timezone."""
+    now = get_utc_now()
+    try:
+        return now.astimezone(ZoneInfo(timezone or "UTC"))
+    except (ZoneInfoNotFoundError, ValueError):
+        return now
