@@ -9,6 +9,22 @@ function learnerHeaders(): Record<string, string> {
   return { "X-Learner-ID": id };
 }
 
+function playFeedback(correct: boolean) {
+  if (typeof window === "undefined") return;
+  try {
+    const ctx = new AudioContext();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.frequency.setValueAtTime(correct ? 660 : 220, ctx.currentTime);
+    osc.frequency.setValueAtTime(correct ? 880 : 165, ctx.currentTime + 0.12);
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+    osc.onended = () => { void ctx.close(); };
+    osc.start(); osc.stop(ctx.currentTime + 0.3);
+  } catch { /* Audio is optional. */ }
+}
+
 const DEFAULT_API_BASE_URL = "http://localhost:8000";
 
 /**
@@ -61,7 +77,9 @@ export async function apiPost(path: string, body?: unknown): Promise<unknown> {
     throw await errorFromResponse(response);
   }
 
-  return response.json();
+  const result: unknown = await response.json();
+  if (isRecord(result) && typeof result.is_correct === "boolean") playFeedback(result.is_correct);
+  return result;
 }
 
 /**
