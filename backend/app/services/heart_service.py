@@ -45,7 +45,7 @@ def apply_lazy_heart_regeneration(stats: UserStats, now_utc: datetime) -> bool:
         return False
 
     regen_started_at = _as_utc(stats.last_heart_regeneration_at)
-    elapsed_seconds = (now_utc - regen_started_at).total_seconds()
+    elapsed_seconds = (_as_utc(now_utc) - regen_started_at).total_seconds()
     gained = int(elapsed_seconds // HEART_REGEN_SECONDS)
     if gained <= 0:
         return False
@@ -97,4 +97,4 @@ def restore_practice_heart(stats: UserStats, now_utc: datetime) -> None:
         stats.last_heart_regeneration_at = None
         return
     if stats.last_heart_regeneration_at is None:
-        stats.last_heart_regeneration_at = now_utc
+        stats.last_heart_regeneration_at = _as_utc(now_utc)
